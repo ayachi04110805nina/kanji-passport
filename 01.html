@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>漢字パスポート_第01回</title>
+<script>
+// =============================================================
+// ===== DATA START ============================================
+// ここから下のデータを差し替えるだけで、新しい回のシートが作れます。
+// 差し替えたら、ファイル名も「漢字パスポート_第◯◯回.html」に変えてください。
+// =============================================================
+const DATA = {
+  round: "01",                 // 回数（2桁）
+  level: "N4 → N3",            // 対象レベル
+  teacherEmail: "ayachi04110805@gmail.com",  // 提出先メールアドレス
+
+  // ---- 5つの漢字・語彙（1枚目と、2枚目の「よみましょう」「ぶんをつくろう」に使われます）----
+  items: [
+    {
+      word: "語る", reading: "かたる", meaning: "to tell / to talk about",
+      kanji: "語", strokes: 14,
+      related: [ { w: "言語", r: "げんご" }, { w: "会話", r: "かいわ" } ],
+      examples: [ "古い物語をお祖父さんが語る。", "英会話は楽しい。" ]
+    },
+    {
+      word: "習う", reading: "ならう", meaning: "to learn",
+      kanji: "習", strokes: 11,
+      related: [ { w: "学習", r: "がくしゅう" }, { w: "練習", r: "れんしゅう" } ],
+      examples: [ "私は日本語を習っている。", "毎日ピアノを練習する。" ]
+    },
+    {
+      word: "商売", reading: "しょうばい", meaning: "business / trade",
+      kanji: "商", strokes: 11,
+      related: [ { w: "商品", r: "しょうひん" }, { w: "商店", r: "しょうてん" } ],
+      examples: [ "祖父は小さな店で商売をしていた。", "この商店には新しい商品が多い。" ]
+    },
+    {
+      word: "物", reading: "もの", meaning: "thing / object",
+      kanji: "物", strokes: 8,
+      related: [ { w: "荷物", r: "にもつ" }, { w: "人物", r: "じんぶつ" } ],
+      examples: [ "大切な物をなくした。", "旅行の荷物をまとめる。" ]
+    },
+    {
+      word: "動く", reading: "うごく", meaning: "to move",
+      kanji: "動", strokes: 11,
+      related: [ { w: "運動", r: "うんどう" }, { w: "動物", r: "どうぶつ" } ],
+      examples: [ "電車がゆっくり動く。", "毎朝少し運動する。" ]
+    }
+  ],
+
+  // ---- 2. えらびましょう（語群から選ぶ問題）----
+  // text の「（　）」の部分が選択欄になります。answer は語群の中の正解。
+  erabimashou: {
+    options: [ "語る", "習う", "商売", "物", "動く" ],
+    questions: [
+      { text: "先生に日本語を（　）。",             answer: "習う" },
+      { text: "祖父は小さな店で（　）をしている。", answer: "商売" },
+      { text: "大切な（　）をなくした。",           answer: "物" },
+      { text: "電車がゆっくり（　）。",             answer: "動く" },
+      { text: "子どもたちは昔の話を（　）。",       answer: "語る" }
+    ]
+  },
+
+  // ---- 3. つかいましょう（2択問題）----
+  // before（　choices ）after の形で表示されます。answer は choices の中の正解。
+  tsukaimashou: [
+    { before: "英会話は",         choices: [ "楽しい", "商売" ],   after: "です。",       answer: "楽しい" },
+    { before: "毎日ピアノを",     choices: [ "練習する", "商店" ], after: "。",           answer: "練習する" },
+    { before: "この商店には新しい", choices: [ "商品", "会話" ],   after: "が多い。",     answer: "商品" },
+    { before: "旅行の",           choices: [ "荷物", "言語" ],     after: "をまとめる。", answer: "荷物" },
+    { before: "毎朝少し",         choices: [ "運動", "人物" ],     after: "する。",       answer: "運動" }
+  ],
+
+  // ---- 5. きょうのチェック ----
+  checks: [ "よめる", "いみがわかる", "つかえる" ]
+};
+// =============================================================
+// ===== DATA END ==============================================
+// ここから下は変更不要です。
+// =============================================================
+</script>
+<style>
+  :root {
+    --blue: #1e4696;
+    --blue-light: #eaf0fb;
+    --border: #1e4696;
+    --gray: #666;
+    --ok: #1a9850;
+    --ng: #d43f3f;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: #f0f2f5;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", "Meiryo", sans-serif;
+    color: #111;
+    line-height: 1.6;
+  }
+  .page {
+    background: #fff;
+    max-width: 840px;
+    margin: 20px auto;
+    padding: 28px 30px 34px;
+    border-radius: 8px;
+    box-shadow: 0 1px 6px rgba(0,0,0,.12);
+  }
+  @media (max-width: 620px) {
+    .page { margin: 0 0 14px; padding: 18px 14px 26px; border-radius: 0; }
+  }
+
+  /* ---------- header ---------- */
+  .sheet-header { text-align: center; position: relative; margin-bottom: 18px; }
+  .sheet-header .pageno { position: absolute; top: 0; right: 0; font-weight: bold; }
+  .sheet-header h1 { margin: 0; font-size: 1.9em; letter-spacing: .08em; }
+  .sheet-header .level { font-weight: bold; font-size: 1.15em; margin-top: 2px; }
+  .round-badge {
+    display: inline-block; background: var(--blue); color: #fff;
+    font-weight: bold; font-size: 1.05em;
+    padding: 3px 22px; border-radius: 8px; margin-top: 8px;
+  }
+  .meta-line {
+    display: flex; flex-wrap: wrap; gap: 10px 24px;
+    margin: 14px 0 4px; font-weight: bold; font-size: .95em;
+  }
+  .meta-line label { display: flex; align-items: baseline; gap: 6px; }
+  .meta-line input {
+    border: none; border-bottom: 1.5px solid #444; width: 150px;
+    font-size: 1em; padding: 2px 4px; background: transparent;
+    font-family: inherit;
+  }
+  .meta-line input:focus { outline: none; border-bottom-color: var(--blue); background: var(--blue-light); }
+
+  /* ---------- page 1 : study cards ---------- */
+  .card {
+    border: 2px solid var(--border); border-radius: 10px;
+    margin: 14px 0; overflow: hidden;
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: 200px 130px 1fr 210px;
+  }
+  .card .cell { padding: 10px 12px; border-left: 1.5px solid var(--border); }
+  .card .cell:first-child { border-left: none; }
+  .cell-head {
+    font-weight: bold; text-align: center; font-size: .85em;
+    padding-bottom: 4px; margin-bottom: 6px; border-bottom: 1px solid #c8d2e8;
+  }
+  .cell-head.rel { color: #2e7d32; }
+  .cell-head.ex, .cell-head.st { color: var(--blue); }
+  .word-cell { position: relative; text-align: center; padding-top: 14px; }
+  .word-num {
+    position: absolute; top: 8px; left: 8px;
+    background: #111; color: #fff; font-weight: bold;
+    width: 26px; height: 26px; line-height: 26px; text-align: center; border-radius: 6px;
+  }
+  .word-main { font-size: 2.5em; font-weight: bold; line-height: 1.25; }
+  .word-reading { font-size: 1.05em; margin-top: 2px; }
+  .word-meaning { color: #333; font-size: .88em; margin-top: 4px; }
+  .rel-item { text-align: center; padding: 4px 0; }
+  .rel-item + .rel-item { border-top: 1px dotted #999; }
+  .rel-w { font-weight: bold; font-size: 1.1em; }
+  .rel-r { font-size: .85em; color: #333; }
+  .ex-item { margin: 4px 0; font-size: .95em; }
+  .stroke-cell { text-align: center; }
+  .stroke-imgs { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .stroke-trace {
+    font-size: 4.2em; line-height: 1; color: #d5d5d5; font-weight: bold;
+    font-family: inherit;
+  }
+  .stroke-svg { width: 92px; height: 92px; }
+  .stroke-count {
+    display: inline-block; border: 1.5px solid #111; border-radius: 5px;
+    font-weight: bold; font-size: .85em; padding: 0 8px; margin-top: 4px;
+  }
+  @media (max-width: 720px) {
+    .card-grid { grid-template-columns: 1fr 1fr; }
+    .card .cell { border-left: none; border-top: 1.5px solid var(--border); }
+    .card .cell.word-cell { border-top: none; grid-column: 1 / -1; }
+  }
+
+  /* ---------- page 2 : sections ---------- */
+  .sec {
+    border: 2px solid var(--border); border-radius: 12px;
+    margin: 16px 0; padding: 14px 16px 16px;
+  }
+  .sec-title { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .sec-num {
+    background: var(--blue); color: #fff; font-weight: bold;
+    min-width: 30px; height: 30px; line-height: 30px; text-align: center;
+    border-radius: 7px; font-size: 1.05em; align-self: center;
+  }
+  .sec-name { color: var(--blue); font-weight: bold; font-size: 1.25em; }
+  .sec-inst { font-weight: bold; font-size: .9em; color: #222; }
+
+  .qnum {
+    display: inline-block; min-width: 1.6em; font-weight: bold;
+  }
+
+  /* Q1 reading */
+  .q1-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  @media (max-width: 720px) { .q1-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 420px) { .q1-grid { grid-template-columns: 1fr; } }
+  .q1-item { text-align: center; }
+  .q1-word { font-weight: bold; font-size: 1.2em; margin-bottom: 6px; }
+  .q1-item input {
+    width: 100%; border: none; border-bottom: 2px solid var(--blue);
+    background: var(--blue-light); border-radius: 6px 6px 0 0;
+    font-size: 1.05em; text-align: center; padding: 6px 4px; font-family: inherit;
+  }
+  .q1-item input:focus { outline: 2px solid var(--blue); }
+
+  /* Q2 word bank + selects */
+  .word-bank {
+    border: 1.5px solid #111; border-radius: 10px;
+    text-align: center; font-weight: bold; font-size: 1.1em;
+    padding: 6px 10px; margin: 4px auto 12px; max-width: 520px;
+  }
+  .q-line { margin: 10px 0; font-size: 1.05em; }
+  .q-line select {
+    font-size: 1em; font-family: inherit; font-weight: bold;
+    border: 2px solid var(--blue); border-radius: 8px;
+    background: var(--blue-light); color: #111;
+    padding: 4px 8px; margin: 0 2px; min-width: 7.5em;
+  }
+
+  /* Q3 choice buttons */
+  .choice-btn {
+    font-size: 1em; font-family: inherit; font-weight: bold;
+    border: 2px solid var(--blue); border-radius: 999px;
+    background: #fff; color: #111;
+    padding: 4px 16px; margin: 2px 3px; cursor: pointer;
+  }
+  .choice-btn.selected { background: var(--blue); color: #fff; }
+  .choice-sep { font-weight: bold; color: #555; margin: 0 2px; }
+
+  /* Q4 sentences */
+  .q4-line { display: flex; align-items: center; gap: 10px; margin: 12px 0; }
+  .q4-word { font-weight: bold; font-size: 1.1em; min-width: 4.5em; }
+  .q4-line input {
+    flex: 1; border: none; border-bottom: 2px solid var(--blue);
+    background: var(--blue-light); border-radius: 6px 6px 0 0;
+    font-size: 1.05em; padding: 8px 8px; font-family: inherit; min-width: 0;
+  }
+  .q4-line input:focus { outline: 2px solid var(--blue); }
+  @media (max-width: 480px) {
+    .q4-line { flex-direction: column; align-items: stretch; gap: 4px; }
+  }
+
+  /* check row */
+  .check-row {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 12px 26px;
+    border: 2px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; margin: 16px 0;
+  }
+  .check-label {
+    background: var(--blue); color: #fff; font-weight: bold;
+    padding: 4px 16px; border-radius: 8px;
+  }
+  .check-item {
+    display: flex; align-items: center; gap: 8px;
+    font-weight: bold; font-size: 1.05em; cursor: pointer; user-select: none;
+  }
+  .check-item input { width: 22px; height: 22px; accent-color: var(--blue); cursor: pointer; }
+
+  /* marks for answer check */
+  .mark { font-weight: bold; margin-left: 6px; }
+  .mark.ok { color: var(--ok); }
+  .mark.ng { color: var(--ng); }
+  .input-ok { outline: 2px solid var(--ok) !important; }
+  .input-ng { outline: 2px solid var(--ng) !important; }
+
+  /* action bar */
+  .actions {
+    max-width: 840px; margin: 0 auto 40px; padding: 0 10px;
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+  }
+  .actions button {
+    font-family: inherit; font-size: 1em; font-weight: bold;
+    border: 2px solid var(--blue); border-radius: 10px;
+    padding: 10px 18px; cursor: pointer;
+    background: #fff; color: var(--blue);
+  }
+  .actions button.primary { background: var(--blue); color: #fff; }
+  .actions button:active { transform: translateY(1px); }
+  #score-box {
+    max-width: 840px; margin: 0 auto 14px; padding: 0 10px;
+    text-align: center; font-weight: bold; font-size: 1.1em; display: none;
+  }
+  .autosave-note {
+    max-width: 840px; margin: -6px auto 14px; padding: 0 10px;
+    text-align: center; color: var(--gray); font-size: .85em;
+  }
+
+  /* toast */
+  #toast {
+    position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%);
+    background: #222; color: #fff; padding: 10px 22px; border-radius: 999px;
+    font-weight: bold; opacity: 0; pointer-events: none; transition: opacity .3s;
+    z-index: 10; max-width: 90vw; text-align: center;
+  }
+  #toast.show { opacity: 1; }
+
+  /* print */
+  @media print {
+    body { background: #fff; }
+    .page { box-shadow: none; margin: 0; max-width: none; border-radius: 0; page-break-after: always; }
+    .actions, .autosave-note, #score-box, #toast { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page" id="page1"></div>
+<div class="page" id="page2"></div>
+
+<div id="score-box"></div>
+<div class="actions">
+  <button type="button" onclick="checkAnswers()">✔ 答え合わせ</button>
+  <button type="button" onclick="copyResult()">📋 答えをコピー</button>
+  <button type="button" onclick="downloadResult()">⬇ ファイルに保存</button>
+  <button type="button" class="primary" onclick="mailResult()">📧 先生に送る</button>
+</div>
+<p class="autosave-note">✍️ 入力は自動でこのブラウザに保存されます（とじても消えません）</p>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+const R = DATA.round;
+const STORE_KEY = "kanji-passport-" + R;
+document.title = "漢字パスポート_第" + R + "回";
+
+const CIRC = ["①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩"];
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+function headerHTML(pageNo) {
+  return `
+    <div class="sheet-header">
+      <div class="pageno">${pageNo} / 2</div>
+      <h1>漢字パスポート</h1>
+      <div class="level">${esc(DATA.level)}</div>
+      <div class="round-badge">第${esc(R)}回</div>
+    </div>`;
+}
+
+/* ---------------- page 1 (study page, no inputs) ---------------- */
+function renderPage1() {
+  let html = headerHTML(1);
+  DATA.items.forEach((it, i) => {
+    const cp = it.kanji.codePointAt(0).toString(16).padStart(5, "0");
+    const kvg = `https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/${cp}.svg`;
+    html += `
+    <div class="card"><div class="card-grid">
+      <div class="cell word-cell">
+        <div class="word-num">${i + 1}</div>
+        <div class="word-main">${esc(it.word)}</div>
+        <div class="word-reading">（${esc(it.reading)}）</div>
+        <div class="word-meaning">${esc(it.meaning)}</div>
+      </div>
+      <div class="cell">
+        <div class="cell-head rel">関連語</div>
+        ${it.related.map(r => `
+          <div class="rel-item">
+            <div class="rel-w">${esc(r.w)}</div>
+            <div class="rel-r">（${esc(r.r)}）</div>
+          </div>`).join("")}
+      </div>
+      <div class="cell">
+        <div class="cell-head ex">例文</div>
+        ${it.examples.map((e, j) => `<div class="ex-item">${CIRC[j]} ${esc(e)}</div>`).join("")}
+      </div>
+      <div class="cell stroke-cell">
+        <div class="cell-head st">書き順</div>
+        <div class="stroke-imgs">
+          <span class="stroke-trace">${esc(it.kanji)}</span>
+          <img class="stroke-svg" src="${kvg}" alt="${esc(it.kanji)}の書き順"
+               onerror="this.style.display='none'">
+        </div>
+        <div><span class="stroke-count">${it.strokes}画</span></div>
+      </div>
+    </div></div>`;
+  });
+  document.getElementById("page1").innerHTML = html;
+}
+
+/* ---------------- page 2 (active homework page) ---------------- */
+function renderPage2() {
+  let html = headerHTML(2);
+
+  html += `
+    <div class="meta-line">
+      <label>Name: <input type="text" id="f-name" autocomplete="name"></label>
+      <label>Lesson: <input type="text" id="f-lesson"></label>
+      <label>Date: <input type="text" id="f-date" placeholder="2026/07/06"></label>
+    </div>`;
+
+  // 1. よみましょう
+  html += `
+    <div class="sec">
+      <div class="sec-title"><span class="sec-num">1</span><span class="sec-name">よみましょう</span>
+        <span class="sec-inst">つぎのことばを ひらがなで かきましょう。</span></div>
+      <div class="q1-grid">
+        ${DATA.items.map((it, i) => `
+          <div class="q1-item">
+            <div class="q1-word">${CIRC[i]} ${esc(it.word)}<span class="mark" id="m-q1-${i}"></span></div>
+            <input type="text" id="q1-${i}" inputmode="kana" placeholder="ひらがな">
+          </div>`).join("")}
+      </div>
+    </div>`;
+
+  // 2. えらびましょう
+  const opts = DATA.erabimashou.options;
+  html += `
+    <div class="sec">
+      <div class="sec-title"><span class="sec-num">2</span><span class="sec-name">えらびましょう</span>
+        <span class="sec-inst">（　）に あう ことばを えらびましょう。</span></div>
+      <div class="word-bank">${opts.map(esc).join("　・　")}</div>
+      ${DATA.erabimashou.questions.map((q, i) => {
+        const parts = q.text.split(/（[^）]*）/);
+        const sel = `（ <select id="q2-${i}">
+            <option value="">えらぶ ▼</option>
+            ${opts.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join("")}
+          </select> ）`;
+        return `<div class="q-line"><span class="qnum">${CIRC[i]}</span>${esc(parts[0] || "")}${sel}${esc(parts[1] || "")}<span class="mark" id="m-q2-${i}"></span></div>`;
+      }).join("")}
+    </div>`;
+
+  // 3. つかいましょう
+  html += `
+    <div class="sec">
+      <div class="sec-title"><span class="sec-num">3</span><span class="sec-name">つかいましょう</span>
+        <span class="sec-inst">ただしいことばを えらびましょう。</span></div>
+      ${DATA.tsukaimashou.map((q, i) => `
+        <div class="q-line" id="q3-${i}"><span class="qnum">${CIRC[i]}</span>${esc(q.before)}（
+          ${q.choices.map((c, j) => `<button type="button" class="choice-btn" data-q="${i}" data-v="${esc(c)}">${esc(c)}</button>`)
+            .join('<span class="choice-sep">・</span>')}
+          ）${esc(q.after)}<span class="mark" id="m-q3-${i}"></span></div>`).join("")}
+    </div>`;
+
+  // 4. ぶんをつくろう
+  html += `
+    <div class="sec">
+      <div class="sec-title"><span class="sec-num">4</span><span class="sec-name">ぶんをつくろう</span>
+        <span class="sec-inst">つぎのことばを つかって、ぶんを かきましょう。</span></div>
+      ${DATA.items.map((it, i) => `
+        <div class="q4-line">
+          <span class="q4-word">${CIRC[i]} ${esc(it.word)}</span>
+          <input type="text" id="q4-${i}" placeholder="ここに ぶんを かきましょう">
+        </div>`).join("")}
+    </div>`;
+
+  // 5. きょうのチェック
+  html += `
+    <div class="check-row">
+      <span class="check-label">きょうのチェック</span>
+      ${DATA.checks.map((c, i) => `
+        <label class="check-item"><input type="checkbox" id="q5-${i}"> ${esc(c)}</label>`).join("")}
+    </div>`;
+
+  document.getElementById("page2").innerHTML = html;
+
+  // choice buttons (Q3)
+  document.querySelectorAll(".choice-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const qi = btn.dataset.q;
+      const already = btn.classList.contains("selected");
+      document.querySelectorAll(`.choice-btn[data-q="${qi}"]`).forEach(b => b.classList.remove("selected"));
+      if (!already) btn.classList.add("selected");
+      save();
+    });
+  });
+}
+
+/* ---------------- state ---------------- */
+function collectState() {
+  const st = { meta: {}, q1: [], q2: [], q3: [], q4: [], q5: [] };
+  ["name", "lesson", "date"].forEach(k => st.meta[k] = document.getElementById("f-" + k).value);
+  DATA.items.forEach((_, i) => st.q1.push(document.getElementById("q1-" + i).value));
+  DATA.erabimashou.questions.forEach((_, i) => st.q2.push(document.getElementById("q2-" + i).value));
+  DATA.tsukaimashou.forEach((_, i) => {
+    const sel = document.querySelector(`.choice-btn[data-q="${i}"].selected`);
+    st.q3.push(sel ? sel.dataset.v : "");
+  });
+  DATA.items.forEach((_, i) => st.q4.push(document.getElementById("q4-" + i).value));
+  DATA.checks.forEach((_, i) => st.q5.push(document.getElementById("q5-" + i).checked));
+  return st;
+}
+
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(collectState())); } catch (e) {}
+}
+
+function restore() {
+  let st;
+  try { st = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) {}
+  if (!st) return;
+  ["name", "lesson", "date"].forEach(k => { if (st.meta && st.meta[k]) document.getElementById("f-" + k).value = st.meta[k]; });
+  (st.q1 || []).forEach((v, i) => { const el = document.getElementById("q1-" + i); if (el) el.value = v; });
+  (st.q2 || []).forEach((v, i) => { const el = document.getElementById("q2-" + i); if (el) el.value = v; });
+  (st.q3 || []).forEach((v, i) => {
+    if (!v) return;
+    const btn = document.querySelector(`.choice-btn[data-q="${i}"][data-v="${CSS.escape(v)}"]`);
+    if (btn) btn.classList.add("selected");
+  });
+  (st.q4 || []).forEach((v, i) => { const el = document.getElementById("q4-" + i); if (el) el.value = v; });
+  (st.q5 || []).forEach((v, i) => { const el = document.getElementById("q5-" + i); if (el) el.checked = v; });
+}
+
+/* ---------------- answer check ---------------- */
+const kata2hira = s => s.replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+const norm = s => kata2hira(String(s).trim().replace(/[\s　]/g, ""));
+
+function setMark(id, inputEl, ok) {
+  const m = document.getElementById(id);
+  if (m) { m.textContent = ok ? "○" : "✗"; m.className = "mark " + (ok ? "ok" : "ng"); }
+  if (inputEl) {
+    inputEl.classList.remove("input-ok", "input-ng");
+    inputEl.classList.add(ok ? "input-ok" : "input-ng");
+  }
+}
+
+function checkAnswers() {
+  let ok = 0, total = 0;
+  DATA.items.forEach((it, i) => {
+    const el = document.getElementById("q1-" + i);
+    const good = norm(el.value) === norm(it.reading);
+    setMark("m-q1-" + i, el, good); total++; if (good) ok++;
+  });
+  DATA.erabimashou.questions.forEach((q, i) => {
+    const el = document.getElementById("q2-" + i);
+    const good = el.value === q.answer;
+    setMark("m-q2-" + i, el, good); total++; if (good) ok++;
+  });
+  DATA.tsukaimashou.forEach((q, i) => {
+    const sel = document.querySelector(`.choice-btn[data-q="${i}"].selected`);
+    const good = !!sel && sel.dataset.v === q.answer;
+    setMark("m-q3-" + i, null, good); total++; if (good) ok++;
+  });
+  const box = document.getElementById("score-box");
+  box.style.display = "block";
+  box.textContent = `けっか：${ok} / ${total} 　${ok === total ? "🎉 すばらしい！" : "✗ のところを もういちど みてみましょう。"}`;
+  box.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+/* ---------------- submit ---------------- */
+function resultText() {
+  const st = collectState();
+  const L = [];
+  L.push(`漢字パスポート 第${R}回（${DATA.level}）`);
+  L.push(`Name: ${st.meta.name}　Lesson: ${st.meta.lesson}　Date: ${st.meta.date}`);
+  L.push("");
+  L.push("【1 よみましょう】");
+  DATA.items.forEach((it, i) => L.push(`${CIRC[i]} ${it.word} → ${st.q1[i] || "（みかいとう）"}`));
+  L.push("");
+  L.push("【2 えらびましょう】");
+  DATA.erabimashou.questions.forEach((q, i) =>
+    L.push(`${CIRC[i]} ${q.text.replace(/（[^）]*）/, `（${st.q2[i] || "　"}）`)}`));
+  L.push("");
+  L.push("【3 つかいましょう】");
+  DATA.tsukaimashou.forEach((q, i) =>
+    L.push(`${CIRC[i]} ${q.before}（${st.q3[i] || "　"}）${q.after}`));
+  L.push("");
+  L.push("【4 ぶんをつくろう】");
+  DATA.items.forEach((it, i) => L.push(`${CIRC[i]} ${it.word}：${st.q4[i] || "（みかいとう）"}`));
+  L.push("");
+  L.push("【きょうのチェック】 " + DATA.checks.map((c, i) => `${c}:${st.q5[i] ? "☑" : "☐"}`).join("　"));
+  return L.join("\n");
+}
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast._tm);
+  toast._tm = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function copyResult() {
+  save();
+  const txt = resultText();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt)
+      .then(() => toast("コピーしました！チャットに はりつけて おくってください 📨"))
+      .catch(() => fallbackCopy(txt));
+  } else fallbackCopy(txt);
+}
+function fallbackCopy(txt) {
+  const ta = document.createElement("textarea");
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); toast("コピーしました！"); }
+  catch (e) { toast("コピーできませんでした。「ファイルに保存」を つかってください"); }
+  ta.remove();
+}
+
+function downloadResult() {
+  save();
+  const blob = new Blob([resultText()], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  const name = (collectState().meta.name || "").trim();
+  a.download = `漢字パスポート_第${R}回_かいとう${name ? "_" + name : ""}.txt`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("ファイルを ほぞんしました。せんせいに おくってください 📨");
+}
+
+function mailResult() {
+  save();
+  const st = collectState();
+  const subject = `漢字パスポート 第${R}回 宿題提出${st.meta.name ? "（" + st.meta.name + "）" : ""}`;
+  const url = `mailto:${DATA.teacherEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(resultText())}`;
+  location.href = url;
+}
+
+/* ---------------- init ---------------- */
+renderPage1();
+renderPage2();
+restore();
+document.getElementById("page2").addEventListener("input", save);
+document.getElementById("page2").addEventListener("change", save);
+</script>
+</body>
+</html>
