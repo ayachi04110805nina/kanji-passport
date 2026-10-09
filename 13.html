@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>漢字パスポート_第13回</title>
+<title>漢字パスポート N4→N3 第13回</title>
 <script>
 // =============================================================
 // ===== DATA START ============================================
@@ -14,6 +14,7 @@
 const DATA = {
   round: "13",                 // 回数（2桁）
   level: "N4 → N3",            // 対象レベル
+  rev: "2",                    // 内容を差し替えた版（古い自動保存データを読み込まないため）
   teacherEmail: "ayachi04110805@gmail.com",  // 提出先メールアドレス
 
   // ---- 5つの漢字・語彙（1枚目と、2枚目の「よみましょう」「ぶんをつくろう」に使われます）----
@@ -43,34 +44,34 @@ const DATA = {
       examples: [ "現金で払います。", "現在の料金を確認する。" ]
     },
     {
-      word: "選ぶ", reading: "えらぶ", meaning: "to choose",
-      kanji: "選", strokes: 15,
-      related: [ { w: "選択", r: "せんたく" }, { w: "選手", r: "せんしゅ" } ],
-      examples: [ "好きな色を選ぶ。", "答えを選択してください。" ]
+      word: "割引", reading: "わりびき", meaning: "discount",
+      kanji: "割", strokes: 12,
+      related: [ { w: "割る", r: "わる" }, { w: "割合", r: "わりあい" } ],
+      examples: [ "学生には割引があります。", "セールで服が三割引になった。" ]
     }
   ],
 
   // ---- 2. えらびましょう（語群から選ぶ問題）----
   // text の「（　）」の部分が選択欄になります。answer は語群の中の正解。
   erabimashou: {
-    options: [ "買う", "払う", "値段", "現金", "選ぶ" ],
+    options: [ "買う", "払う", "値段", "現金", "割引" ],
     questions: [
       { text: "駅でおみやげを（　）。", answer: "買う" },
       { text: "カードでお金を（　）。", answer: "払う" },
       { text: "この服の（　）はいくらですか。", answer: "値段" },
       { text: "（　）で払います。", answer: "現金" },
-      { text: "好きな色を（　）。", answer: "選ぶ" }
+      { text: "学生には（　）があります。", answer: "割引" }
     ]
   },
 
   // ---- 3. つかいましょう（2択問題）----
   // 「before（ 選択肢A ・ 選択肢B ）after」の形で表示されます。answer は正解のほう。
   tsukaimashou: [
-    { before: "週末に", choices: [ "買い物", "選手" ], after: "へ行く。", answer: "買い物" },
+    { before: "週末に", choices: [ "買い物", "割合" ], after: "へ行く。", answer: "買い物" },
     { before: "", choices: [ "支払い", "段階" ], after: "はレジでお願いします。", answer: "支払い" },
     { before: "最近、食べ物の", choices: [ "値段", "現在" ], after: "が上がった。", answer: "値段" },
     { before: "現在の", choices: [ "料金", "売買" ], after: "を確認する。", answer: "料金" },
-    { before: "答えを", choices: [ "選択", "前払い" ], after: "してください。", answer: "選択" }
+    { before: "コップを", choices: [ "割って", "払って" ], after: "しまった。", answer: "割って" }
   ],
 
   // ---- 5. きょうのチェック ----
@@ -115,7 +116,11 @@ const DATA = {
   .sheet-header { text-align: center; position: relative; margin-bottom: 18px; }
   .sheet-header .pageno { position: absolute; top: 0; right: 0; font-weight: bold; }
   .sheet-header h1 { margin: 0; font-size: 1.9em; letter-spacing: .08em; }
-  .sheet-header .level { font-weight: bold; font-size: 1.15em; margin-top: 2px; }
+  .sheet-header .level {
+    display: table; margin: 6px auto 0; padding: 1px 18px;
+    border: 2px solid var(--blue); border-radius: 999px;
+    color: var(--blue); font-weight: bold; font-size: 1.15em; letter-spacing: .04em;
+  }
   .round-badge {
     display: inline-block; background: var(--blue); color: #fff;
     font-weight: bold; font-size: 1.05em;
@@ -330,8 +335,9 @@ const DATA = {
 <script>
 "use strict";
 const R = DATA.round;
-const STORE_KEY = "kanji-passport-" + R;
-document.title = "漢字パスポート_第" + R + "回";
+const LV = String(DATA.level).replace(/\s+/g, "");
+const STORE_KEY = "kanji-passport-" + (DATA.series ? DATA.series + "-" : "") + R + (DATA.rev ? "-v" + DATA.rev : "");
+document.title = `漢字パスポート ${LV} 第${R}回`;
 
 const CIRC = ["①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩"];
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -549,7 +555,7 @@ function checkAnswers() {
 function resultText() {
   const st = collectState();
   const L = [];
-  L.push(`漢字パスポート 第${R}回（${DATA.level}）`);
+  L.push(`漢字パスポート ${LV} 第${R}回`);
   L.push(`Name: ${st.meta.name}　Lesson: ${st.meta.lesson}　Date: ${st.meta.date}`);
   L.push("");
   L.push("【1 よみましょう】");
@@ -601,7 +607,7 @@ function downloadResult() {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   const name = (collectState().meta.name || "").trim();
-  a.download = `漢字パスポート_第${R}回_かいとう${name ? "_" + name : ""}.txt`;
+  a.download = `漢字パスポート_${LV}_第${R}回_かいとう${name ? "_" + name : ""}.txt`;
   a.click();
   URL.revokeObjectURL(a.href);
   toast("ファイルを ほぞんしました。せんせいに おくってください 📨");
@@ -610,7 +616,7 @@ function downloadResult() {
 function mailResult() {
   save();
   const st = collectState();
-  const subject = `漢字パスポート 第${R}回 宿題提出${st.meta.name ? "（" + st.meta.name + "）" : ""}`;
+  const subject = `漢字パスポート ${LV} 第${R}回 宿題提出${st.meta.name ? "（" + st.meta.name + "）" : ""}`;
   const url = `mailto:${DATA.teacherEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(resultText())}`;
   location.href = url;
 }

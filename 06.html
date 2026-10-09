@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>漢字パスポート_第06回</title>
+<title>漢字パスポート N4→N3 第06回</title>
 <script>
 // =============================================================
 // ===== DATA START ============================================
@@ -115,7 +115,11 @@ const DATA = {
   .sheet-header { text-align: center; position: relative; margin-bottom: 18px; }
   .sheet-header .pageno { position: absolute; top: 0; right: 0; font-weight: bold; }
   .sheet-header h1 { margin: 0; font-size: 1.9em; letter-spacing: .08em; }
-  .sheet-header .level { font-weight: bold; font-size: 1.15em; margin-top: 2px; }
+  .sheet-header .level {
+    display: table; margin: 6px auto 0; padding: 1px 18px;
+    border: 2px solid var(--blue); border-radius: 999px;
+    color: var(--blue); font-weight: bold; font-size: 1.15em; letter-spacing: .04em;
+  }
   .round-badge {
     display: inline-block; background: var(--blue); color: #fff;
     font-weight: bold; font-size: 1.05em;
@@ -330,8 +334,9 @@ const DATA = {
 <script>
 "use strict";
 const R = DATA.round;
-const STORE_KEY = "kanji-passport-" + R;
-document.title = "漢字パスポート_第" + R + "回";
+const LV = String(DATA.level).replace(/\s+/g, "");
+const STORE_KEY = "kanji-passport-" + (DATA.series ? DATA.series + "-" : "") + R + (DATA.rev ? "-v" + DATA.rev : "");
+document.title = `漢字パスポート ${LV} 第${R}回`;
 
 const CIRC = ["①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩"];
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -549,7 +554,7 @@ function checkAnswers() {
 function resultText() {
   const st = collectState();
   const L = [];
-  L.push(`漢字パスポート 第${R}回（${DATA.level}）`);
+  L.push(`漢字パスポート ${LV} 第${R}回`);
   L.push(`Name: ${st.meta.name}　Lesson: ${st.meta.lesson}　Date: ${st.meta.date}`);
   L.push("");
   L.push("【1 よみましょう】");
@@ -601,7 +606,7 @@ function downloadResult() {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   const name = (collectState().meta.name || "").trim();
-  a.download = `漢字パスポート_第${R}回_かいとう${name ? "_" + name : ""}.txt`;
+  a.download = `漢字パスポート_${LV}_第${R}回_かいとう${name ? "_" + name : ""}.txt`;
   a.click();
   URL.revokeObjectURL(a.href);
   toast("ファイルを ほぞんしました。せんせいに おくってください 📨");
@@ -610,7 +615,7 @@ function downloadResult() {
 function mailResult() {
   save();
   const st = collectState();
-  const subject = `漢字パスポート 第${R}回 宿題提出${st.meta.name ? "（" + st.meta.name + "）" : ""}`;
+  const subject = `漢字パスポート ${LV} 第${R}回 宿題提出${st.meta.name ? "（" + st.meta.name + "）" : ""}`;
   const url = `mailto:${DATA.teacherEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(resultText())}`;
   location.href = url;
 }

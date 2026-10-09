@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>漢字パスポート_第04回</title>
+<title>漢字パスポート N4→N3 第04回</title>
 <script>
 // =============================================================
 // ===== DATA START ============================================
@@ -14,33 +14,34 @@
 const DATA = {
   round: "04",                 // 回数（2桁）
   level: "N4 → N3",            // 対象レベル
+  rev: "2",                    // 内容を差し替えた版（古い自動保存データを読み込まないため）
   teacherEmail: "ayachi04110805@gmail.com",  // 提出先メールアドレス
 
   // ---- 5つの漢字・語彙（1枚目と、2枚目の「よみましょう」「ぶんをつくろう」に使われます）----
   items: [
     {
-      word: "乗る", reading: "のる", meaning: "to ride / to get on",
-      kanji: "乗", strokes: 9,
-      related: [ { w: "乗車", r: "じょうしゃ" }, { w: "乗り物", r: "のりもの" } ],
-      examples: [ "電車に乗る。", "日本には便利な乗り物が多い。" ]
-    },
-    {
       word: "降りる", reading: "おりる", meaning: "to get off",
       kanji: "降", strokes: 10,
       related: [ { w: "降車", r: "こうしゃ" }, { w: "降水", r: "こうすい" } ],
-      examples: [ "次の駅で降りる。", "雨の降水量が多い。" ]
+      examples: [ "次の駅で降りる。", "今年は降水量が多い。" ]
     },
     {
-      word: "道", reading: "みち", meaning: "road / way",
-      kanji: "道", strokes: 12,
-      related: [ { w: "道路", r: "どうろ" }, { w: "歩道", r: "ほどう" } ],
-      examples: [ "駅までの道を教えてください。", "歩道を歩く。" ]
+      word: "渡る", reading: "わたる", meaning: "to cross",
+      kanji: "渡", strokes: 12,
+      related: [ { w: "渡す", r: "わたす" }, { w: "見渡す", r: "みわたす" } ],
+      examples: [ "信号が青になってから道を渡る。", "この橋を渡ると、駅があります。" ]
     },
     {
-      word: "急ぐ", reading: "いそぐ", meaning: "to hurry",
-      kanji: "急", strokes: 9,
-      related: [ { w: "急行", r: "きゅうこう" }, { w: "急用", r: "きゅうよう" } ],
-      examples: [ "時間がないので急ぐ。", "急行電車に乗る。" ]
+      word: "曲がる", reading: "まがる", meaning: "to turn",
+      kanji: "曲", strokes: 6,
+      related: [ { w: "曲げる", r: "まげる" }, { w: "曲線", r: "きょくせん" } ],
+      examples: [ "次の角を右に曲がる。", "二つ目の信号を左に曲がってください。" ]
+    },
+    {
+      word: "戻る", reading: "もどる", meaning: "to go back / to return",
+      kanji: "戻", strokes: 7,
+      related: [ { w: "戻す", r: "もどす" }, { w: "払い戻し", r: "はらいもどし" } ],
+      examples: [ "忘れ物をしたので家に戻る。", "切符の払い戻しをする。" ]
     },
     {
       word: "着く", reading: "つく", meaning: "to arrive",
@@ -53,12 +54,12 @@ const DATA = {
   // ---- 2. えらびましょう（語群から選ぶ問題）----
   // text の「（　）」の部分が選択欄になります。answer は語群の中の正解。
   erabimashou: {
-    options: [ "乗る", "降りる", "道", "急ぐ", "着く" ],
+    options: [ "降りる", "渡る", "曲がる", "戻る", "着く" ],
     questions: [
-      { text: "電車に（　）。", answer: "乗る" },
       { text: "次の駅で（　）。", answer: "降りる" },
-      { text: "駅までの（　）を教えてください。", answer: "道" },
-      { text: "時間がないので（　）。", answer: "急ぐ" },
+      { text: "信号が青になってから道を（　）。", answer: "渡る" },
+      { text: "次の角を右に（　）。", answer: "曲がる" },
+      { text: "忘れ物をしたので家に（　）。", answer: "戻る" },
       { text: "ホテルに（　）。", answer: "着く" }
     ]
   },
@@ -66,11 +67,11 @@ const DATA = {
   // ---- 3. つかいましょう（2択問題）----
   // 「before（ 選択肢A ・ 選択肢B ）after」の形で表示されます。answer は正解のほう。
   tsukaimashou: [
-    { before: "バスに", choices: [ "乗る", "道" ], after: "。", answer: "乗る" },
-    { before: "次の駅で", choices: [ "降りる", "急ぐ" ], after: "。", answer: "降りる" },
-    { before: "駅までの", choices: [ "道", "着く" ], after: "がわからない。", answer: "道" },
-    { before: "急行電車に", choices: [ "乗る", "降水" ], after: "。", answer: "乗る" },
-    { before: "飛行機の", choices: [ "到着", "歩道" ], after: "が遅れた。", answer: "到着" }
+    { before: "バスを", choices: [ "降りる", "曲げる" ], after: "。", answer: "降りる" },
+    { before: "この橋を", choices: [ "渡る", "戻す" ], after: "と、駅があります。", answer: "渡る" },
+    { before: "二つ目の信号を左に", choices: [ "曲がって", "渡して" ], after: "ください。", answer: "曲がって" },
+    { before: "切符の", choices: [ "払い戻し", "降水" ], after: "をする。", answer: "払い戻し" },
+    { before: "飛行機の", choices: [ "到着", "曲線" ], after: "が遅れた。", answer: "到着" }
   ],
 
   // ---- 5. きょうのチェック ----
@@ -115,7 +116,11 @@ const DATA = {
   .sheet-header { text-align: center; position: relative; margin-bottom: 18px; }
   .sheet-header .pageno { position: absolute; top: 0; right: 0; font-weight: bold; }
   .sheet-header h1 { margin: 0; font-size: 1.9em; letter-spacing: .08em; }
-  .sheet-header .level { font-weight: bold; font-size: 1.15em; margin-top: 2px; }
+  .sheet-header .level {
+    display: table; margin: 6px auto 0; padding: 1px 18px;
+    border: 2px solid var(--blue); border-radius: 999px;
+    color: var(--blue); font-weight: bold; font-size: 1.15em; letter-spacing: .04em;
+  }
   .round-badge {
     display: inline-block; background: var(--blue); color: #fff;
     font-weight: bold; font-size: 1.05em;
@@ -330,8 +335,9 @@ const DATA = {
 <script>
 "use strict";
 const R = DATA.round;
-const STORE_KEY = "kanji-passport-" + R;
-document.title = "漢字パスポート_第" + R + "回";
+const LV = String(DATA.level).replace(/\s+/g, "");
+const STORE_KEY = "kanji-passport-" + (DATA.series ? DATA.series + "-" : "") + R + (DATA.rev ? "-v" + DATA.rev : "");
+document.title = `漢字パスポート ${LV} 第${R}回`;
 
 const CIRC = ["①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩"];
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -549,7 +555,7 @@ function checkAnswers() {
 function resultText() {
   const st = collectState();
   const L = [];
-  L.push(`漢字パスポート 第${R}回（${DATA.level}）`);
+  L.push(`漢字パスポート ${LV} 第${R}回`);
   L.push(`Name: ${st.meta.name}　Lesson: ${st.meta.lesson}　Date: ${st.meta.date}`);
   L.push("");
   L.push("【1 よみましょう】");
@@ -601,7 +607,7 @@ function downloadResult() {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   const name = (collectState().meta.name || "").trim();
-  a.download = `漢字パスポート_第${R}回_かいとう${name ? "_" + name : ""}.txt`;
+  a.download = `漢字パスポート_${LV}_第${R}回_かいとう${name ? "_" + name : ""}.txt`;
   a.click();
   URL.revokeObjectURL(a.href);
   toast("ファイルを ほぞんしました。せんせいに おくってください 📨");
@@ -610,7 +616,7 @@ function downloadResult() {
 function mailResult() {
   save();
   const st = collectState();
-  const subject = `漢字パスポート 第${R}回 宿題提出${st.meta.name ? "（" + st.meta.name + "）" : ""}`;
+  const subject = `漢字パスポート ${LV} 第${R}回 宿題提出${st.meta.name ? "（" + st.meta.name + "）" : ""}`;
   const url = `mailto:${DATA.teacherEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(resultText())}`;
   location.href = url;
 }
